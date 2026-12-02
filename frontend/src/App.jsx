@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, ArrowUpRight, FileImage, History, Search, ShieldCheck } from "lucide-react";
-const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const API = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 export default function App() {
  const [claim,setClaim]=useState(""); const [result,setResult]=useState(null); const [history,setHistory]=useState([]); const [busy,setBusy]=useState(false); const [error,setError]=useState("");
  async function loadHistory(){try{const r=await fetch(`${API}/api/v1/history`);if(!r.ok)throw new Error("Could not load history");setHistory(await r.json());}catch(e){setError(e.message);}}

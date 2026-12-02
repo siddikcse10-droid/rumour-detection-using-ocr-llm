@@ -2,7 +2,7 @@
 
 An educational full-stack application exploring OCR and AI-assisted review of potentially misleading or unverified claims.
 
-> **Current implementation:** FastAPI backend, image OCR endpoint, conservative `UNVERIFIED` claim response, SQLite history, and React dashboard. Evidence-backed LLM classification is not implemented yet; the app deliberately does not assert that claims are true or false.
+ > **Current implementation:** FastAPI backend, image OCR, Google Fact Check Tools search integration, optional OpenAI Responses API summary, SQLite history, and React dashboard. The app reports published reviews and never turns an LLM opinion into a definitive true/false verdict.
 
 ## Technology
 
@@ -18,7 +18,7 @@ An educational full-stack application exploring OCR and AI-assisted review of po
 
 Install Tesseract OCR for Windows and ensure `tesseract.exe` is available on PATH. If it is not, set `pytesseract.pytesseract.tesseract_cmd` in `backend/app/services/ocr.py` to the installed executable path.
 
-### 2. Start the backend
+### 2. Configure optional evidence and LLM providers\n\nCopy `.env.example` to `.env` in the repository root. Add a Google Fact Check Tools API key to `GOOGLE_FACT_CHECK_API_KEY` to retrieve published ClaimReview records. Optionally add `OPENAI_API_KEY` to summarize those retrieved records with the OpenAI Responses API. Keep `.env` private and never commit real keys. Without the Google key, claims remain `UNVERIFIED`; without the OpenAI key, the app displays the retrieved review ratings without an AI summary.\n\n### 3. Start the backend
 
 From the repository root in PowerShell:
 
@@ -33,7 +33,7 @@ uvicorn backend.app.main:app --reload
 
 API docs: http://127.0.0.1:8000/docs
 
-### 3. Start the frontend
+### 4. Start the frontend
 
 Open a second terminal at the repository root:
 
@@ -80,14 +80,14 @@ python -m pytest tests
 
 ## Responsible use and limitations
 
-OCR can misread text, and LLMs can hallucinate. An AI-generated explanation is not evidence. The current analysis service does not call an LLM or retrieve external evidence; it records the claim as `UNVERIFIED`. Do not label claims true or false without checking reliable, attributable sources. This tool is for learning and decision support, not authoritative fact-checking.
+OCR can misread text, and LLMs can hallucinate. An AI-generated explanation is not evidence. The analysis service searches published ClaimReview records through Google's Fact Check Tools API. If configured, the OpenAI Responses API summarizes only those retrieved records. No matching review, missing credentials, or provider failure results in `UNVERIFIED`. A published review is not proof; check its date, publisher, exact claim wording, and original source. This tool is for learning and decision support, not authoritative fact-checking.
 
 ## Roadmap
 
 - [x] Phase 1: repository scaffold and FastAPI service
 - [x] Phase 2: image upload validation and OCR extraction endpoint
-- [x] Phase 3: conservative analysis API contract (LLM/evidence-backed classification pending)
+- [x] Phase 3: evidence-first claim analysis service with optional LLM summary (provider keys required)
 - [x] Phase 4: SQLite database and analysis history
-- [x] Phase 5: React dashboard with text input, OCR upload, and history
+- [x] Phase 5: React dashboard with text input, OCR upload, history, and evidence source links
 - [x] Phase 6: API test coverage, CI workflow, security review, and deployment documentation (CI execution and local end-to-end run still need confirmation)
 - [x] Phase 7: Docker Compose deployment configuration and portfolio documentation (public production deployment and live demo remain optional follow-up work)

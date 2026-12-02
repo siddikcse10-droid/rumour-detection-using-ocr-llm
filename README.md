@@ -20,7 +20,9 @@ Install Tesseract OCR for Windows and ensure `tesseract.exe` is available on PAT
 
 ### 2. Configure optional evidence and LLM providers
 
-Copy `.env.example` to `.env` in the repository root. Add a Google Fact Check Tools API key to `GOOGLE_FACT_CHECK_API_KEY` to retrieve published ClaimReview records. Optionally add `OPENAI_API_KEY` to summarize those retrieved records with the OpenAI Responses API. Keep `.env` private and never commit real keys. Without the Google key, claims remain `UNVERIFIED`; without the OpenAI key, the app displays the retrieved review ratings without an AI summary.\n\n### 3. Start the backend
+Copy `.env.example` to `.env` in the repository root. Add a Google Fact Check Tools API key to `GOOGLE_FACT_CHECK_API_KEY` to retrieve published ClaimReview records. Optionally add `OPENAI_API_KEY` to summarize those retrieved records with the OpenAI Responses API. Keep `.env` private and never commit real keys. Without the Google key, claims remain `UNVERIFIED`; without the OpenAI key, the app displays the retrieved review ratings without an AI summary.
+
+### 3. Start the backend
 
 From the repository root in PowerShell:
 
@@ -51,7 +53,7 @@ Open the Vite URL printed in the terminal (normally http://localhost:5173). The 
 
 - `GET /health` — service health.
 - `POST /api/v1/ocr/extract` — upload PNG/JPEG/WEBP (maximum 5 MB) and extract text.
-- `POST /api/v1/analyze` — store a claim and return a cautious `UNVERIFIED` result.
+- `POST /api/v1/analyze` — search published fact-check reviews and optionally summarize retrieved records.
 - `GET /api/v1/history?limit=20` — list recent saved claims (limit 1–100).
 
 Example analysis request:

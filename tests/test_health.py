@@ -1,4 +1,7 @@
+from io import BytesIO
+
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from backend.app.main import app
 
@@ -7,6 +10,33 @@ client = TestClient(app)
 
 def test_health_endpoint_returns_ok() -> None:
     response = client.get("/health")
-
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_analyze_endpoint_returns_unverified_not_false_certainty() -> None:
+    response = client.post("/api/v1/analyze", json={"text": "A sample claim"})
+    assert response.status_code == 200
+    assert response.json()["label"] == "UNVERIFIED"
+    assert "not a fact-check" in response.json()["warning"]
+
+
+def test_analyze_endpoint_rejects_empty_text() -> None:
+    response = client.post("/api/v1/analyze", json={"text": ""})
+    assert response.status_code == 422
+
+
+def test_ocr_endpoint_rejects_unsupported_media_type() -> None:
+    response = client.post(
+        "/api/v1/ocr/extract",
+        files={"file": ("note.txt", b"not an image", "text/plain")},
+    )
+    assert response.status_code == 415
+
+
+def test_ocr_endpoint_rejects_invalid_image() -> None:
+    response = client.post(
+        "/api/v1/ocr/extract",
+        files={"file": ("broken.png", b"not an image", "image/png")},
+    )
+    assert response.status_code == 422

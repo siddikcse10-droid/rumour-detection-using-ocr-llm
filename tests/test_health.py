@@ -43,3 +43,15 @@ def test_ocr_endpoint_rejects_unsupported_media_type() -> None:
 def test_ocr_endpoint_rejects_invalid_image() -> None:
     response = client.post("/api/v1/ocr/extract", files={"file": ("broken.png", b"not an image", "image/png")})
     assert response.status_code == 422
+
+
+def test_ocr_endpoint_extracts_text_when_ocr_service_succeeds(monkeypatch) -> None:
+    import backend.app.main as main_module
+    monkeypatch.setattr(main_module, "extract_text_from_image_bytes", lambda _: "Example text from image")
+    response = client.post(
+        "/api/v1/ocr/extract",
+        files={"file": ("sample.png", b"fake-image-bytes", "image/png")},
+    )
+    assert response.status_code == 200
+    assert response.json()["extracted_text"] == "Example text from image"
+    assert response.json()["status"] == "completed"

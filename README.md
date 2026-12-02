@@ -1,41 +1,56 @@
 # Rumour Detection Using OCR and LLMs
 
-An educational application exploring OCR and AI-assisted analysis of potentially misleading or unverified claims.
+An educational full-stack application exploring OCR and AI-assisted review of potentially misleading or unverified claims.
 
-> **Current status:** Backend scaffold, image-to-text OCR endpoint, and a conservative analysis response are implemented. The analysis endpoint deliberately returns `UNVERIFIED` until evidence retrieval and validation are implemented.
+> **Current implementation:** FastAPI backend, image OCR endpoint, conservative `UNVERIFIED` claim response, SQLite history, and React dashboard. Evidence-backed LLM classification is not implemented yet; the app deliberately does not assert that claims are true or false.
 
 ## Technology
 
-- Python 3.11+
-- FastAPI, Uvicorn, Pydantic
-- Pillow and pytesseract
-- Tesseract OCR (system application; must be installed separately)
+- Python 3.11+, FastAPI, Uvicorn, Pydantic
+- Pillow, pytesseract, and Tesseract OCR (system application)
+- SQLAlchemy and SQLite
+- React 18, Vite, Lucide React
 - Pytest
-- React dashboard and evidence-backed LLM integration (planned)
 
-## Setup on Windows 11
+## Run on Windows 11
 
-1. Install Python 3.11 or newer.
-2. Install Tesseract OCR for Windows and ensure `tesseract.exe` is on PATH. If it is not, configure `pytesseract.pytesseract.tesseract_cmd` in the OCR service to its installed path.
-3. From the repository root:
+### 1. Install Tesseract OCR
+
+Install Tesseract OCR for Windows and ensure `tesseract.exe` is available on PATH. If it is not, set `pytesseract.pytesseract.tesseract_cmd` in `backend/app/services/ocr.py` to the installed executable path.
+
+### 2. Start the backend
+
+From the repository root in PowerShell:
 
 ```powershell
 cd backend
 python -m venv .venv
 .venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
+cd ..
 uvicorn backend.app.main:app --reload
 ```
 
-If running Uvicorn from inside `backend`, use `uvicorn app.main:app --reload` instead.
+API docs: http://127.0.0.1:8000/docs
 
-Open http://127.0.0.1:8000/docs for interactive API documentation.
+### 3. Start the frontend
+
+Open a second terminal at the repository root:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open the Vite URL printed in the terminal (normally http://localhost:5173). The frontend uses `VITE_API_URL` from `.env` if configured; otherwise it connects to http://127.0.0.1:8000.
 
 ## API endpoints
 
 - `GET /health` — service health.
 - `POST /api/v1/ocr/extract` — upload PNG/JPEG/WEBP (maximum 5 MB) and extract text.
-- `POST /api/v1/analyze` — return a cautious `UNVERIFIED` result for supplied text.
+- `POST /api/v1/analyze` — store a claim and return a cautious `UNVERIFIED` result.
+- `GET /api/v1/history?limit=20` — list recent saved claims (limit 1–100).
 
 Example analysis request:
 
@@ -43,24 +58,26 @@ Example analysis request:
 {"text":"A sample claim to review"}
 ```
 
+SQLite data is stored in `rumour_detection.db` in the backend process working directory. Do not upload real private or sensitive content to a public demo.
+
 ## Tests
 
-From the repository root, install dependencies and run:
+From the repository root, with backend dependencies installed:
 
 ```powershell
 python -m pytest tests
 ```
 
-## Responsible use
+## Responsible use and limitations
 
-OCR can misread text, and language models can hallucinate. An AI-generated explanation is not evidence. Do not label claims true or false without checking reliable, attributable sources. This tool is for learning and decision support, not authoritative fact-checking.
+OCR can misread text, and LLMs can hallucinate. An AI-generated explanation is not evidence. The current analysis service does not call an LLM or retrieve external evidence; it records the claim as `UNVERIFIED`. Do not label claims true or false without checking reliable, attributable sources. This tool is for learning and decision support, not authoritative fact-checking.
 
 ## Roadmap
 
 - [x] Phase 1: repository scaffold and FastAPI service
 - [x] Phase 2: image upload validation and OCR extraction endpoint
-- [x] Phase 3: conservative analysis API contract (evidence-backed classification remains pending)
-- [ ] Phase 4: database and analysis history
-- [ ] Phase 5: React dashboard
+- [x] Phase 3: conservative analysis API contract (LLM/evidence-backed classification pending)
+- [x] Phase 4: SQLite database and analysis history
+- [x] Phase 5: React dashboard with text input, OCR upload, and history
 - [ ] Phase 6: integration tests, security review, and deployment documentation
-- [ ] Phase 7: final portfolio polish
+- [ ] Phase 7: final portfolio polish and verified end-to-end demo

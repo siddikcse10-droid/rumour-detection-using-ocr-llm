@@ -18,7 +18,9 @@ An educational full-stack application exploring OCR and AI-assisted review of po
 
 Install Tesseract OCR for Windows and ensure `tesseract.exe` is available on PATH. If it is not, set `pytesseract.pytesseract.tesseract_cmd` in `backend/app/services/ocr.py` to the installed executable path.
 
-### 2. Configure optional evidence and LLM providers\n\nCopy `.env.example` to `.env` in the repository root. Add a Google Fact Check Tools API key to `GOOGLE_FACT_CHECK_API_KEY` to retrieve published ClaimReview records. Optionally add `OPENAI_API_KEY` to summarize those retrieved records with the OpenAI Responses API. Keep `.env` private and never commit real keys. Without the Google key, claims remain `UNVERIFIED`; without the OpenAI key, the app displays the retrieved review ratings without an AI summary.\n\n### 3. Start the backend
+### 2. Configure optional evidence and LLM providers
+
+Copy `.env.example` to `.env` in the repository root. Add a Google Fact Check Tools API key to `GOOGLE_FACT_CHECK_API_KEY` to retrieve published ClaimReview records. Optionally add `OPENAI_API_KEY` to summarize those retrieved records with the OpenAI Responses API. Keep `.env` private and never commit real keys. Without the Google key, claims remain `UNVERIFIED`; without the OpenAI key, the app displays the retrieved review ratings without an AI summary.\n\n### 3. Start the backend
 
 From the repository root in PowerShell:
 

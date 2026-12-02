@@ -33,7 +33,7 @@ docker compose down -v
 
 ## Production deployment notes
 
-This Compose configuration is intended for a local portfolio demonstration, not a hardened public production service. Before public hosting, use managed persistent storage or a production database, HTTPS, authentication, rate limiting, strict CORS and upload validation, secret management, backups, monitoring, and a retention policy. Never commit API keys or real personal/medical content. The application currently returns `UNVERIFIED`; it does not perform evidence-backed fact verification.
+This Compose configuration is intended for a local portfolio demonstration, not a hardened public production service. Before public hosting, use managed persistent storage or a production database, HTTPS, authentication, rate limiting, strict CORS and upload validation, secret management, backups, monitoring, and a retention policy. Never commit API keys or real personal/medical content. The application can search published ClaimReview records when `GOOGLE_FACT_CHECK_API_KEY` is configured and can optionally summarize retrieved records when `OPENAI_API_KEY` is configured. It does not issue a definitive truth verdict.
 
 ## GitHub Actions
 

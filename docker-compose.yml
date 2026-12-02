@@ -5,6 +5,9 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: sqlite:////data/rumour_detection.db
+      GOOGLE_FACT_CHECK_API_KEY: ${GOOGLE_FACT_CHECK_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
     volumes:
       - rumour_data:/data
     ports:

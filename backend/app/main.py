@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.db.session import Base, engine, get_db
 from backend.app.models.analysis import AnalysisRecord
-from backend.app.services.analysis import create_unverified_result
+from backend.app.services.fact_check import analyze_claim_with_evidence
 from backend.app.services.ocr import OCRConfigurationError, OCRProcessingError, extract_text_from_image_bytes
 
 MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
@@ -65,8 +65,12 @@ async def extract_image_text(file: UploadFile = File(...)) -> dict[str, str]:
 
 @app.post("/api/v1/analyze", tags=["analysis"])
 async def analyze_claim(request: AnalyzeRequest, db: Session = Depends(get_db)) -> dict:
-    """Save a cautious unverified result; no automated truth verdict is made."""
-    result = create_unverified_result(request.text)
+    """Retrieve published fact-check reviews and optionally summarize them with an LLM."""
+    try:
+        result = await analyze_claim_with_evidence(request.text)
+    except Exception as exc:
+        # Do not expose provider details or secrets to API clients.
+        raise HTTPException(status_code=502, detail="Claim analysis service is temporarily unavailable.") from exc
     record = AnalysisRecord(
         claim_text=request.text,
         label=result["label"],

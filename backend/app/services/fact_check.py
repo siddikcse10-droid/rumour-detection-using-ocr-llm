@@ -5,6 +5,9 @@ import os
 from typing import Any
 
 import httpx
+from dotenv import load_dotenv
+
+load_dotenv()
 
 FACT_CHECK_URL = "https://factchecktools.googleapis.com/v1alpha1/claims:search"
 OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses"

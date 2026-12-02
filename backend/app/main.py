@@ -1,22 +1,23 @@
 """FastAPI entry point for the rumour detection project."""
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
+from backend.app.db.session import Base, engine, get_db
+from backend.app.models.analysis import AnalysisRecord
 from backend.app.services.analysis import create_unverified_result
-from backend.app.services.ocr import (
-    OCRConfigurationError,
-    OCRProcessingError,
-    extract_text_from_image_bytes,
-)
+from backend.app.services.ocr import OCRConfigurationError, OCRProcessingError, extract_text_from_image_bytes
 
 MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Rumour Detection API",
     description="An educational API for OCR-assisted analysis of potentially misleading claims.",
-    version="0.3.0",
+    version="0.4.0",
 )
 
 
@@ -36,7 +37,6 @@ async def health_check() -> dict[str, str]:
 
 @app.post("/api/v1/ocr/extract", tags=["OCR"])
 async def extract_image_text(file: UploadFile = File(...)) -> dict[str, str]:
-    """Extract text from a supported image; this endpoint does not fact-check it."""
     if file.content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(status_code=415, detail="Unsupported image type. Upload PNG, JPEG, or WEBP.")
     image_bytes = await file.read(MAX_IMAGE_SIZE_BYTES + 1)
@@ -51,17 +51,35 @@ async def extract_image_text(file: UploadFile = File(...)) -> dict[str, str]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except OCRConfigurationError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    return {
-        "filename": file.filename or "uploaded-image",
-        "extracted_text": extracted_text,
-        "status": "completed" if extracted_text else "no_text_found",
-    }
+    return {"filename": file.filename or "uploaded-image", "extracted_text": extracted_text,
+            "status": "completed" if extracted_text else "no_text_found"}
 
 
 @app.post("/api/v1/analyze", tags=["analysis"])
-async def analyze_claim(request: AnalyzeRequest) -> dict[str, str]:
-    """Return an explicitly unverified result until evidence-backed analysis is added."""
-    try:
-        return create_unverified_result(request.text)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+async def analyze_claim(request: AnalyzeRequest, db: Session = Depends(get_db)) -> dict:
+    """Save a cautious unverified result; no automated truth verdict is made."""
+    result = create_unverified_result(request.text)
+    record = AnalysisRecord(
+        claim_text=request.text,
+        label=result["label"],
+        explanation=result["explanation"],
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    return {"id": record.id, **result, "created_at": record.created_at.isoformat()}
+
+
+@app.get("/api/v1/history", tags=["analysis"])
+async def get_analysis_history(limit: int = 20, db: Session = Depends(get_db)) -> list[dict]:
+    """Return recent analysis records, newest first."""
+    if limit < 1 or limit > 100:
+        raise HTTPException(status_code=422, detail="limit must be between 1 and 100")
+    records = db.scalars(
+        select(AnalysisRecord).order_by(AnalysisRecord.created_at.desc()).limit(limit)
+    ).all()
+    return [
+        {"id": item.id, "claim_text": item.claim_text, "label": item.label,
+         "explanation": item.explanation, "created_at": item.created_at.isoformat()}
+        for item in records
+    ]

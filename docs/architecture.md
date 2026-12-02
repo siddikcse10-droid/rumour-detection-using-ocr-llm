@@ -1,46 +1,27 @@
 # Architecture
 
-## Phase 1 architecture
+## Current backend
 
-The first phase intentionally keeps the application small:
+- FastAPI exposes health, OCR extraction, and a cautious analysis endpoint.
+- OCR uses Pillow to validate/decode images and pytesseract to call the local Tesseract executable.
+- Analysis currently returns `UNVERIFIED`; it does not claim that a statement is true or false.
 
-```text
-Client / API docs
-       |
-       v
-FastAPI application
-       |
-       +---- GET /health
-       +---- GET /
-```
-
-## Planned analysis flow
+## Request flow
 
 ```text
-Image upload
-    |
-    v
-Input validation
-    |
-    v
-OCR text extraction
-    |
-    v
-Claim analysis service (LLM adapter)
-    |
-    v
-Structured result + explanation + uncertainty
-    |
-    v
-Web dashboard
+Image upload -> file type/size validation -> image decode -> Tesseract OCR -> extracted text
+Text claim   -> request validation -> conservative UNVERIFIED response
 ```
 
-## Design principles
+## Planned next components
 
-- Keep OCR, claim analysis, and API routing in separate modules as the project grows.
-- Keep provider credentials in environment variables; never commit API keys.
-- Validate file type and size before processing uploads.
-- Treat model output as fallible and communicate uncertainty.
-- Add tests at each phase before expanding the implementation.
+- Evidence retrieval and source attribution before any fact-check-style conclusion.
+- Optional LLM explanation layer, with model output clearly separated from verified evidence.
+- Persistent history and a React dashboard.
 
-The OCR, LLM, and dashboard boxes are planned components, not implemented in Phase 1.
+## Security and reliability
+
+- Accept only PNG, JPEG, and WEBP MIME types and cap uploads at 5 MB.
+- Never commit API keys; use environment variables and an untracked .env file.
+- Treat OCR and model output as untrusted input.
+- This is not a medical, legal, or authoritative fact-checking system.

@@ -1,6 +1,7 @@
 """FastAPI entry point for the rumour detection project."""
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -18,6 +19,13 @@ app = FastAPI(
     title="Rumour Detection API",
     description="An educational API for OCR-assisted analysis of potentially misleading claims.",
     version="0.4.0",
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 

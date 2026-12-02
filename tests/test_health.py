@@ -11,11 +11,13 @@ def test_health_endpoint_returns_ok() -> None:
     assert response.json() == {"status": "ok"}
 
 
-def test_analyze_endpoint_returns_unverified_not_false_certainty() -> None:
+def test_analyze_endpoint_returns_unverified_not_false_certainty(monkeypatch) -> None:
+    monkeypatch.delenv("GOOGLE_FACT_CHECK_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     response = client.post("/api/v1/analyze", json={"text": "A sample claim"})
     assert response.status_code == 200
     assert response.json()["label"] == "UNVERIFIED"
-    assert "not a fact-check" in response.json()["warning"]
+    assert "No verdict has been established" in response.json()["warning"]
     assert response.json()["id"] > 0
 
 

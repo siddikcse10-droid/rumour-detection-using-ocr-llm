@@ -1,7 +1,4 @@
-from io import BytesIO
-
 from fastapi.testclient import TestClient
-from PIL import Image
 
 from backend.app.main import app
 
@@ -19,6 +16,18 @@ def test_analyze_endpoint_returns_unverified_not_false_certainty() -> None:
     assert response.status_code == 200
     assert response.json()["label"] == "UNVERIFIED"
     assert "not a fact-check" in response.json()["warning"]
+    assert response.json()["id"] > 0
+
+
+def test_history_endpoint_returns_saved_claim() -> None:
+    response = client.get("/api/v1/history")
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+
+
+def test_history_limit_is_validated() -> None:
+    response = client.get("/api/v1/history?limit=101")
+    assert response.status_code == 422
 
 
 def test_analyze_endpoint_rejects_empty_text() -> None:
@@ -27,16 +36,10 @@ def test_analyze_endpoint_rejects_empty_text() -> None:
 
 
 def test_ocr_endpoint_rejects_unsupported_media_type() -> None:
-    response = client.post(
-        "/api/v1/ocr/extract",
-        files={"file": ("note.txt", b"not an image", "text/plain")},
-    )
+    response = client.post("/api/v1/ocr/extract", files={"file": ("note.txt", b"not an image", "text/plain")})
     assert response.status_code == 415
 
 
 def test_ocr_endpoint_rejects_invalid_image() -> None:
-    response = client.post(
-        "/api/v1/ocr/extract",
-        files={"file": ("broken.png", b"not an image", "image/png")},
-    )
+    response = client.post("/api/v1/ocr/extract", files={"file": ("broken.png", b"not an image", "image/png")})
     assert response.status_code == 422

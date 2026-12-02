@@ -39,7 +39,8 @@ async def search_fact_checks(claim_text: str) -> list[dict[str, str]]:
 
     results: list[dict[str, str]] = []
     for item in payload.get("claims", []):
-        # Google returns Claim objects directly; accept a wrapped shape defensively too.\n        claim = item.get("claim", item)
+        # Google returns Claim objects directly; accept a wrapped shape defensively too.
+        claim = item.get("claim", item)
         for review in claim.get("claimReview", []):
             publisher = review.get("publisher", {}).get("name", "Unknown publisher")
             url = review.get("url", "")

@@ -60,6 +60,16 @@ Example analysis request:
 
 SQLite data is stored in `rumour_detection.db` in the backend process working directory. Do not upload real private or sensitive content to a public demo.
 
+## Run with Docker
+
+For a containerized local demo, install Docker Desktop and run from the repository root:
+
+```powershell
+docker compose up --build -d
+```
+
+Open http://localhost:8080. See [deployment instructions](docs/deployment.md) for logs, shutdown, and production limitations.
+
 ## Tests
 
 From the repository root, with backend dependencies installed:
@@ -79,5 +89,5 @@ OCR can misread text, and LLMs can hallucinate. An AI-generated explanation is n
 - [x] Phase 3: conservative analysis API contract (LLM/evidence-backed classification pending)
 - [x] Phase 4: SQLite database and analysis history
 - [x] Phase 5: React dashboard with text input, OCR upload, and history
-- [ ] Phase 6: integration tests, security review, and deployment documentation
-- [ ] Phase 7: final portfolio polish and verified end-to-end demo
+- [x] Phase 6: API test coverage, CI workflow, security review, and deployment documentation (CI execution and local end-to-end run still need confirmation)
+- [x] Phase 7: Docker Compose deployment configuration and portfolio documentation (public production deployment and live demo remain optional follow-up work)

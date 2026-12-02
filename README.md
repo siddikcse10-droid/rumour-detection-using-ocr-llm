@@ -1,67 +1,66 @@
 # Rumour Detection Using OCR and LLMs
 
-An educational AI project that explores how text extracted from images can be analyzed for potentially misleading or unverified claims.
+An educational application exploring OCR and AI-assisted analysis of potentially misleading or unverified claims.
 
-> **Current status:** Phase 1 — repository scaffold and FastAPI health-check API. OCR, LLM analysis, classification, and the frontend are planned for later phases.
+> **Current status:** Backend scaffold, image-to-text OCR endpoint, and a conservative analysis response are implemented. The analysis endpoint deliberately returns `UNVERIFIED` until evidence retrieval and validation are implemented.
 
-## Planned workflow
-
-1. Upload an image containing a claim.
-2. Extract text with OCR (Tesseract).
-3. Analyze the extracted text with an LLM-backed analysis module.
-4. Return an explainable result with evidence and uncertainty.
-5. Display the result in a web dashboard.
-
-## Planned technology
+## Technology
 
 - Python 3.11+
-- FastAPI and Uvicorn
-- Tesseract OCR / pytesseract
-- LLM provider integration (to be selected and configured securely)
-- React frontend (later phase)
+- FastAPI, Uvicorn, Pydantic
+- Pillow and pytesseract
+- Tesseract OCR (system application; must be installed separately)
 - Pytest
+- React dashboard and evidence-backed LLM integration (planned)
 
-## Phase 1: run the API
+## Setup on Windows 11
 
-```bash
+1. Install Python 3.11 or newer.
+2. Install Tesseract OCR for Windows and ensure `tesseract.exe` is on PATH. If it is not, configure `pytesseract.pytesseract.tesseract_cmd` in the OCR service to its installed path.
+3. From the repository root:
+
+```powershell
 cd backend
 python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+uvicorn backend.app.main:app --reload
 ```
 
-Open:
-- API health: http://127.0.0.1:8000/health
-- Interactive API docs: http://127.0.0.1:8000/docs
+If running Uvicorn from inside `backend`, use `uvicorn app.main:app --reload` instead.
 
-## Repository structure
+Open http://127.0.0.1:8000/docs for interactive API documentation.
 
-```text
-rumour-detection-using-ocr-llm/
-├── backend/
-│   ├── app/
-│   │   ├── __init__.py
-│   │   └── main.py
-│   └── requirements.txt
-├── docs/
-│   └── architecture.md
-├── tests/
-│   └── test_health.py
-├── .gitignore
-└── README.md
+## API endpoints
+
+- `GET /health` — service health.
+- `POST /api/v1/ocr/extract` — upload PNG/JPEG/WEBP (maximum 5 MB) and extract text.
+- `POST /api/v1/analyze` — return a cautious `UNVERIFIED` result for supplied text.
+
+Example analysis request:
+
+```json
+{"text":"A sample claim to review"}
 ```
 
-## Responsible-use note
+## Tests
 
-This project is a decision-support and learning tool, not an authoritative fact-checker. An LLM can make mistakes. A result must not be presented as proof that a claim is true or false; users should verify important claims against reliable sources. Avoid uploading private or sensitive images.
+From the repository root, install dependencies and run:
+
+```powershell
+python -m pytest tests
+```
+
+## Responsible use
+
+OCR can misread text, and language models can hallucinate. An AI-generated explanation is not evidence. Do not label claims true or false without checking reliable, attributable sources. This tool is for learning and decision support, not authoritative fact-checking.
 
 ## Roadmap
 
-- [x] Phase 1: project scaffold and API health check
-- [ ] Phase 2: image upload validation and OCR extraction
-- [ ] Phase 3: analysis interface and explainable output schema
-- [ ] Phase 4: LLM provider adapter and safe configuration
-- [ ] Phase 5: frontend dashboard
-- [ ] Phase 6: tests, security review, and documentation
+- [x] Phase 1: repository scaffold and FastAPI service
+- [x] Phase 2: image upload validation and OCR extraction endpoint
+- [x] Phase 3: conservative analysis API contract (evidence-backed classification remains pending)
+- [ ] Phase 4: database and analysis history
+- [ ] Phase 5: React dashboard
+- [ ] Phase 6: integration tests, security review, and deployment documentation
+- [ ] Phase 7: final portfolio polish
